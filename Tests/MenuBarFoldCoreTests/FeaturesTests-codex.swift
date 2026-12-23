@@ -3,16 +3,19 @@ import XCTest
 import MenuBarFoldCore
 
 final class FeaturesTests: XCTestCase {
-    func testFeaturesDefaultOnAndOnlyTheSelectedFeatureChanges() throws {
+    func testNativeClockAndFoldingByDefaultWithIndependentOverrides() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let settings = FeatureSettings(directory: directory)
         XCTAssertTrue(settings.isEnabled(.fold))
-        XCTAssertTrue(settings.isEnabled(.clock))
+        XCTAssertFalse(settings.isEnabled(.clock))
 
         try settings.set(.fold, enabled: false)
         XCTAssertFalse(FeatureSettings(directory: directory).isEnabled(.fold))
-        XCTAssertTrue(settings.isEnabled(.clock))
+        XCTAssertFalse(settings.isEnabled(.clock))
+        try settings.set(.clock, enabled: true)
+        XCTAssertTrue(FeatureSettings(directory: directory).isEnabled(.clock))
+        XCTAssertFalse(settings.isEnabled(.fold))
         try settings.set(.clock, enabled: false)
         try settings.set(.fold, enabled: true)
         XCTAssertTrue(settings.isEnabled(.fold))

@@ -14,7 +14,11 @@ public struct FeatureSettings {
 
     public func isEnabled(_ feature: MenuBarFeature) -> Bool {
         let value = try? String(contentsOf: file(for: feature), encoding: .utf8)
-        return value?.trimmingCharacters(in: .whitespacesAndNewlines) != "off"
+        let setting = value?.trimmingCharacters(in: .whitespacesAndNewlines)
+        switch feature {
+        case .fold: return setting != "off"
+        case .clock: return setting == "on"
+        }
     }
 
     public func set(_ feature: MenuBarFeature, enabled: Bool) throws {
